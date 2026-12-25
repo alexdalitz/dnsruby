@@ -116,7 +116,7 @@ module Dnsruby
       def latlon2deg(rawmsec)
         deg=0;
 
-        deg = (rawmsec - reference_latlon) / CONV_DEG;
+        deg = (rawmsec - REFERENCE_LATLON) / CONV_DEG.to_f;
         return deg;
       end
 
@@ -149,7 +149,7 @@ module Dnsruby
           vert_pre  = DEFAULT_VERT_PRE
           latdeg, latmin, latsec, lathem = $1.to_i, $3.to_i, $5.to_f, $6;
           londeg, lonmin, lonsec, lonhem = $7.to_i, $9.to_i, $11.to_f, $12
-          alt = $13.to_i
+          alt = $13.to_f
           if ($15)
             size = $15.to_f
           end
@@ -174,7 +174,7 @@ module Dnsruby
           @vert_pre  = vert_pre * 100;
           @latitude  = dms2latlon(latdeg, latmin, latsec, lathem);
           @longitude = dms2latlon(londeg, lonmin, lonsec, lonhem);
-          @altitude  = alt * 100 + REFERENCE_ALT;
+          @altitude  = (alt * 100).round + REFERENCE_ALT;
         end
       end
 
@@ -203,10 +203,10 @@ module Dnsruby
             horiz_pre = @horiz_pre;
             vert_pre  = @vert_pre;
 
-            altitude   = (altitude - REFERENCE_ALT) / 100;
-            size      /= 100;
-            horiz_pre /= 100;
-            vert_pre  /= 100;
+            altitude   = (altitude - REFERENCE_ALT) / 100.0;
+            size      /= 100.0;
+            horiz_pre /= 100.0;
+            vert_pre  /= 100.0;
 
             rdatastr = latlon2dms(lat, "NS") + " " +
             latlon2dms(lon, "EW") + " " +

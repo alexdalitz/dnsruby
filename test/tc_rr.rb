@@ -352,6 +352,26 @@ class TestRR < Minitest::Test
     assert(r2.to_s.index("22.9"))
   end
 
+  def test_loc_keeps_centimetres
+    rr = RR.create("a.example. 300 IN LOC 52 22 23.000 N 4 53 32.000 E -2.50m 0.05m 0.20m 0.30m")
+    assert_equal(9999750, rr.altitude)
+    assert_equal("52 22 23.000 N 4 53 32.000 E -2.50m 0.05m 0.20m 0.30m", rr.rdata_to_string)
+
+    m = Dnsruby::Message.new
+    m.add_additional(rr)
+    decoded = Dnsruby::Message.decode(m.encode).additional()[0]
+    assert_equal(rr.rdata_to_string, decoded.rdata_to_string)
+
+    # 0.29 * 100 is 28.999999999999996
+    assert(RR.create("a.example. 300 IN LOC 52 N 4 E 0.29m").to_s.index(" 0.29m "))
+  end
+
+  def test_loc_latlon
+    lat, lon = RR.create("a.example. 300 IN LOC 52 30 0 N 4 15 0 W 0m").latlon
+    assert_in_delta(52.5, lat)
+    assert_in_delta(-4.25, lon)
+  end
+
   def test_hinfo
     rr = RR.create('helium				IN HINFO	"Shuttle-ST61G4 Intel PIV3000" "FreeBSD 7.0-STABLE"')
     assert rr.to_s.index('"Shuttle-ST61G4 Intel PIV3000"')
